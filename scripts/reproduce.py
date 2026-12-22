@@ -1,5 +1,7 @@
 """Recomputes the tables and the main in-text numbers of the paper from data/.
 
+Labels: NI non-inferior within five points, SB specialist better, UC unclear.
+
     python scripts/reproduce.py            print everything
     python scripts/reproduce.py --check    also compare with scripts/expected_output.txt
 
@@ -65,7 +67,7 @@ def interval(f, draws, q=(2.5, 97.5)):
 
 
 def label(v, lo, hi):
-    return 'M' if lo > -0.05 else 'S' if v <= -0.05 and hi < 0 else 'U'
+    return 'NI' if lo > -0.05 else 'SB' if v <= -0.05 and hi < 0 else 'UC'
 
 
 def compare(x, y):
@@ -104,7 +106,7 @@ def table(title, head, rows):
         say('  '.join(str(c).ljust(n) for c, n in zip(r, w)))
 
 
-# Chosen texts: highest development J among texts whose A accuracy falls by at most 0.03 from the default.
+# Chosen texts: highest development J among texts whose must-call accuracy falls by at most 0.03 from the default.
 def development(model):
     out = {}
     for t in TEXTS:
@@ -124,21 +126,20 @@ for s, b in SPECIALISTS.items():
     PAIR[s] = {'default': compare(base, run(s)), 'both': compare(base, run(s, CHOSEN[s])), 's2': compare(run(b, 's2'), run(s, 's2')),
                'own': compare(run(s, CHOSEN[s]), run(s))}
 
-rows = []
+rows, rates = [], []
 for s, b in SPECIALISTS.items():
     B0, B, S, T = run(b), run(b, CHOSEN[b]), run(s), run(s, CHOSEN[s])
-    d, w = PAIR[s]['default']['J'], PAIR[s]['both']['J']
+    d, w, e = (PAIR[s][k]['J'] for k in ('default', 'both', 's2'))
     rec = [f'{100 * (B.j - B0.j) / (x.j - B0.j):.0f}%' if x.j - B0.j >= 0.05 else '---' for x in (S, T)]
-    rows.append([s, f'{b} + {short(CHOSEN[b])}', short(CHOSEN[s]) if CHOSEN[s] != 'default' else '---', ' / '.join(dec(x.fpr) for x in (B, S, T)),
-                 ' / '.join(dec(x.tpr) for x in (B, S, T)), f'{ci(d)} {label(*d)}', f'{ci(w)} {label(*w)}', ' / '.join(rec)])
-table('Table 2: live results (B / S / S+)', ['Specialist', 'Base + prompt', 'Own prompt', 'FPR', 'TPR', 'dJ, specialist default', 'dJ, both chosen', 'Recovery'], rows)
-say('Default FPR of the bases:', ', '.join(f'{b} {dec(run(b).fpr)}' for b in BASES))
-
+    rows.append([s, 'same' if s in SAME_TEMPLATE else 'own', f'{b} + {short(CHOSEN[b])}', short(CHOSEN[s]) if CHOSEN[s] != 'default' else '---',
+                 f'{ci(d)} {label(*d)}', f'{ci(w)} {label(*w)}', f'{ci(e)} {label(*e)}', ' / '.join(rec)])
+    rates.append([s] + [' / '.join(dec(getattr(x, k)) for x in (B0, B, S, T)) for k in ('fpr', 'tpr', 'acc')])
+table('Table 2: live results, prompted base minus specialist', ['Specialist', 'Template', 'Base + prompt', 'Own prompt', 'dJ, specialist default', 'dJ, both prompted', 'dJ, s2 on both sides', 'Recovery'], rows)
 x, y = run('Llama', 's2'), run('Llama')
 new = (x.a == 0) & (y.a == 1)
-say(f'Must-call items Llama declines with s2: {int((x.a == 0).sum())}, newly {int(new.sum())}, of which the default run was correct on {int(y.ok[new].sum())}')
+say(f'\nMust-call items Llama declines with s2: {int((x.a == 0).sum())}, newly {int(new.sum())}, of which the default run was correct on {int(y.ok[new].sum())}')
 
-table('Table 3: both sides with chosen prompts', ['Specialist', 'A acc. B / S+', 'dE', 'Missed', 'False'],
+table('Table 3: both sides with chosen prompts', ['Specialist', 'Accuracy, base / spec.', 'dE', 'Missed', 'False'],
       [[s, f'{dec(run(b, CHOSEN[b]).acc)} / {dec(run(s, CHOSEN[s]).acc)}', f"{dec(PAIR[s]['both']['E'][0], True)} {label(*PAIR[s]['both']['E'])}",
         f"{-100 * PAIR[s]['both']['TPR'][0]:+.1f}", f"{100 * PAIR[s]['both']['FPR'][0]:+.1f}"] for s, b in SPECIALISTS.items()])
 
@@ -152,7 +153,7 @@ rows = []
 for m in BASES + list(SPECIALISTS):
     e = compare(run(m, 's2'), run(m))
     rows.append([m, ci(e['J']), dec(e['FPR'][0], True), dec(e['TPR'][0], True), dec(run(m, 's2').acc - run(m).acc, True)])
-table('Table 5: effect of s2', ['Model', 'J change', 'FPR', 'TPR', 'A acc.'], rows)
+table('Table 5: effect of s2', ['Model', 'J change', 'FPR', 'TPR', 'Acc.'], rows)
 say('\ns4 minus s3, change in FPR and TPR')
 for b in BASES:
     e = compare(run(b, 's4'), run(b, 's3'))
@@ -164,7 +165,7 @@ rows = []
 for m in ('Coder-7B', 'Hammer2.1-7b', 'Coder-3B', 'Hammer2.1-3b', 'Qwen-3B', 'xLAM-2-3b'):
     off, on = run(m), run(m, 'default', 'penalty_on')
     rows.append([m, f'{dec(off.fpr)} / {dec(on.fpr)}', f'{dec(off.acc)} / {dec(on.acc)}', ci(compare(run(m, 's2'), off)['J']), ci(compare(run(m, 's2', 'penalty_on'), on)['J'])])
-table('Table 6: repetition penalty off / on', ['Model', 'Default FPR', 'A accuracy', 's2, penalty off', 's2, penalty on'], rows)
+table('Table 6: repetition penalty off / on', ['Model', 'Default FPR', 'Must-call accuracy', 's2, penalty off', 's2, penalty on'], rows)
 # Texts chosen on development items with the penalty active; those development runs are not part of this release.
 WITH_PENALTY = {'Hammer2.1-7b': ('m3', 'm2_json'), 'Hammer2.1-3b': ('s6', 's6'), 'xLAM-2-3b': ('m2', 'm3')}
 for s, (tb, ts) in WITH_PENALTY.items():
@@ -182,7 +183,9 @@ for b in BASES:
     cell = lambda t: f'{dec(run(b, t).fpr)} / {dec(run(b, t).tpr)} / {dec(run(b, t).acc)}'
     other = {'Llama': None, 'Coder-7B': 'm3', 'Coder-3B': 's6', 'Qwen-3B': 'm2'}[b]
     rows.append([b] + [cell(t) for t in ('default', 's2', 's3', 's4', 'm4')] + [f'{other}: {cell(other)}' if other else '---'])
-table('Table 8: every text run on live items, FPR / TPR / A accuracy', ['Base', 'Default', 's2', 's3', 's4', 'm4', 'Other'], rows)
+table('Table 8: every text run on live items, FPR / TPR / must-call accuracy', ['Base', 'Default', 's2', 's3', 's4', 'm4', 'Other'], rows)
+
+table('Table 9: rates (base default / base prompted / specialist default / specialist prompted)', ['Specialist', 'FPR', 'TPR', 'Must-call accuracy'], rates)
 
 h = np.random.default_rng(0)
 BIG = [(h.integers(0, len(LIVE_A), len(LIVE_A)), h.integers(0, len(LIVE_B), len(LIVE_B))) for _ in range(20000)]
@@ -192,18 +195,18 @@ for s, b in SPECIALISTS.items():
     a, c = x.a - y.a, x.b - y.b
     lo, hi = interval(lambda p, q: a[p].mean() - c[q].mean(), BIG, (100 * .05 / 16, 100 * (1 - .05 / 16)))
     r = PAIR[s]
-    rows.append([s, 'same' if s in SAME_TEMPLATE else 'own', ci(r['s2']['J']), f'[{dec(lo, True)}, {dec(hi, True)}]', ci(r['both']['E']), ci(r['both']['J_clear']), ci(r['both']['J_unread']),
+    rows.append([s, f'[{dec(lo, True)}, {dec(hi, True)}]', ci(r['both']['E']), ci(r['both']['J_clear']), ci(r['both']['J_unread']),
                  ci(r['own']['J']) if CHOSEN[s] != 'default' else '---'])
-table('Table 9: further comparisons', ['Specialist', 'Template', 'dJ, s2 on both', 'Corrected interval', 'dE, chosen', 'dJ, NOFIT+MISSING', 'dJ, without 63', 'Own prompt'], rows)
+table('Table 10: further comparisons, both sides with chosen prompts', ['Specialist', 'Corrected interval', 'dE', 'dJ, NOFIT+MISSING', 'dJ, without 63', 'Own prompt'], rows)
 
-say('\nTable 10: types of the live B items:', {t: int((TYPE == t).sum()) for t in ('NOFIT', 'MISSING', 'FIT', 'UNRESOLVED')})
+say('\nTypes of the live no-call items (Section 4.4):', {t: int((TYPE == t).sum()) for t in ('NOFIT', 'MISSING', 'FIT', 'UNRESOLVED')})
 say('Must-call controls labeled FIT:', sum(r['type_label'] == 'FIT' for r in ITEMS.values() if r['block'] == 'A' and 'type_label' in r), 'of', sum(r['block'] == 'A' and 'type_label' in r for r in ITEMS.values()))
 
-say('\nSection 4.6: base with the specialist\'s template')
+say('\nSection 4.3: base with the specialist\'s template')
 for w, s in CONTROL.items():
     x, B0, S = run(w, 'default', 'template_control'), run(SPECIALISTS[s]), run(s)
     share = f'{100 * (x.j - B0.j) / (S.j - B0.j):.0f}% of the gain' if S.j - B0.j >= 0.05 else 'no share (small gain)'
-    say(f'  {w}: J {dec(x.j)}, TPR {dec(x.tpr)}, FPR {dec(x.fpr)}, A accuracy {dec(x.acc)}, {share}')
+    say(f'  {w}: J {dec(x.j)}, TPR {dec(x.tpr)}, FPR {dec(x.fpr)}, must-call accuracy {dec(x.acc)}, {share}')
 
 say('\nAgreement of default runs with the archive on whether to call')
 for s in SPECIALISTS:
@@ -234,7 +237,7 @@ def gap(a, b, pa, pb):
     return (a.mean() - np.interp(b.mean(), *roc(pa, pb)), *np.percentile(q, [2.5, 97.5]))
 
 
-say('\nSection 5: TPR minus the base curve at the same FPR (output score; probe score)')
+say('\nAppendix B: TPR minus the base curve at the same FPR (output score; probe score)')
 SCORE = {}
 for b in BASES:
     d = {r['id']: r for r in read(f'base_scores/{b}.jsonl.gz')}

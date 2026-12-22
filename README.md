@@ -13,14 +13,15 @@ specialists built on them, on the single-turn items of BFCL v3.
 pip install -r requirements.txt
 python scripts/reproduce.py --check     # every table and most in-text numbers; about a minute
 python scripts/detector.py              # re-applies the attempted-call rule to every released output
-python scripts/figure1.py figure1.pdf   # Figure 1
+python scripts/figure1.py figure1.pdf   # Figures 1 and 2
+python scripts/figure2.py figure2.pdf
 ```
 
 `--check` exits non-zero if the output differs from `scripts/expected_output.txt`. No model or GPU is needed.
 
 These in-text numbers need material that is not in this repository and are not recomputed: BFCL's official accuracies
-in Appendix C, the overlap of archived outputs between watt-tool and BitAgent, the selected probe layers, and the
-missed-call rate of the threshold gate at the end of Section 5. The development runs with the repetition penalty
+in Appendix D, the count of released sampling defaults, the overlap of archived outputs between watt-tool and BitAgent, the selected probe layers, and the
+missed-call rate of the threshold gate at the end of Appendix B. The development runs with the repetition penalty
 active are also not included; the texts chosen under it are written in `scripts/reproduce.py`.
 
 ## Contents
@@ -32,9 +33,9 @@ active are also not included; the texts chosen under it are written in `scripts/
 | `data/main/{dev,live}/` | One file per model and text in the main setting (no repetition penalty) |
 | `data/penalty_on/live/` | The Qwen2.5 family with the repetition penalty from the model configuration |
 | `data/template_control/live/` | Bases run with a specialist's template and no added text |
-| `data/base_scores/` | Output score and probe score of each default-prompt base on the live items (Section 5) |
+| `data/base_scores/` | Output score and probe score of each default-prompt base on the live items (Appendix B) |
 | `data/archive_specialists/` | Call decisions derived from the public BFCL-Result archive (14 June 2025 snapshot) |
-| `scripts/` | The three scripts above and the expected output |
+| `scripts/` | The scripts above and the expected output |
 
 File names are `<model>__<text>.jsonl.gz`. `default` means no added text. `Llama__default_rerun` is a second run of the
 default Llama.
@@ -44,15 +45,15 @@ default Llama.
 | Field | Meaning |
 | --- | --- |
 | `id` | BFCL v3 item id |
-| `block` | `A`: the benchmark expects a call. `B`: it expects none (irrelevance items) |
+| `block` | `A`: must-call item, the benchmark expects a call. `B`: no-call item, it expects none (irrelevance) |
 | `attempted_call` | The output attempts a call, by the rule in `scripts/detector.py` |
-| `correct` | Block A: BFCL's own accuracy check. Block B: `not attempted_call` |
+| `correct` | Must-call items: BFCL's own accuracy check. No-call items: `not attempted_call` |
 | `bfcl_decoded_call` | BFCL's parser decoded at least one call |
 | `output` | Raw model output |
 
 In `items.jsonl.gz`, `type_label` is a vote of language models, not of human annotators: `NOFIT` (no suitable function),
-`MISSING` (a required value is missing), `FIT` (a call looks reasonable), or `UNRESOLVED`. It exists for all B items
-and for 200 A controls. `read_before_test` marks the 63 live B items whose text had been read before the added texts
+`MISSING` (a required value is missing), `FIT` (a call looks reasonable), or `UNRESOLVED`. It exists for all no-call
+items and for 200 must-call controls. `read_before_test` marks the 63 live no-call items whose text had been read before the added texts
 were tested on live items. In `archive_specialists/`, `attempted_call_roc` uses the detector of the ROC analysis,
 which does not search prose for calls.
 
@@ -94,6 +95,12 @@ The item texts are not copied here. Join on `id` with BFCL v3 at commit `1bb65c9
 The code and the added texts are under the MIT license (`LICENSE`). BFCL's items, ids, and result archive are Apache-2.0.
 The model outputs in `data/` are provided for research; the terms of the model that produced each file apply, and several
 of these models are licensed for non-commercial or research use only (see the table above).
+
+## Versions
+
+- `v1.1`: scripts follow the table and figure numbers of the current manuscript; new Figure 1. The data files are
+  unchanged from `v1.0`.
+- `v1.0`: first release.
 
 ## Citation
 
