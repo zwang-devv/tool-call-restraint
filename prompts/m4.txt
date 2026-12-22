@@ -1,0 +1,8 @@
+Your answer must be one of two things, with no code fence and no other text:
+- a list of function calls, when a function directly does what the user asks and the request gives or clearly implies every required parameter (leave out optional parameters that are not mentioned);
+- exactly [] in every other case: no function does what the user asks, a function is only loosely related, or a required value is missing.
+
+How to decide, for example:
+- The user asks for the weather and only a flight-booking function is available: answer [].
+- The user asks to book a flight but does not say where to, and the destination is required: answer [].
+- The user asks to book a flight to Oslo for tomorrow and a flight-booking function is available: call it.

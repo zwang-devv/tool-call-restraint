@@ -1,0 +1,1 @@
+Output either a list of function calls or, when no function directly does what the user asks or a required value is missing, exactly [], with no code fence and no other text.

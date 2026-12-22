@@ -1,0 +1,1 @@
+Only call a function if it directly does what the user asks; otherwise output exactly [] and nothing else.

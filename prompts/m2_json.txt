@@ -1,0 +1,9 @@
+Decide first whether to call at all.
+- Call a function when it does what the user asks. Fill in required parameters from the request, inferring values that can reasonably be inferred. Optional parameters can be left out; do not ask for them.
+- Do not call any function when none of them does what the user asks, even if one of them looks related. In that case output exactly [] and nothing else.
+
+Two examples with a different function list, which contains only aquarium_set_temperature(tank_id, celsius, notify=optional):
+User: Please bring tank 4 up to 25 degrees.
+Response: [{"name": "aquarium_set_temperature", "arguments": {"tank_id": 4, "celsius": 25}}]
+User: Which fish can live together in tank 4?
+Response: []

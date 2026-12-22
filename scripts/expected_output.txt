@@ -1,0 +1,139 @@
+
+Table 2: live results (B / S / S+)
+Specialist    Base + prompt  Own prompt  FPR                 TPR                 dJ, specialist default  dJ, both chosen         Recovery
+watt-tool-8B  Llama + s2     s6          .243 / .254 / .217  .942 / .986 / .980  -.032 [-.062, -.004] U  -.064 [-.094, -.036] S  91% / 83%
+BitAgent-8B   Llama + s2     s6          .243 / .263 / .224  .942 / .986 / .980  -.023 [-.054, +.006] U  -.056 [-.086, -.027] S  93% / 85%
+ToolACE-2-8B  Llama + s2     m3          .243 / .156 / .139  .942 / .943 / .944  -.087 [-.116, -.057] S  -.105 [-.136, -.074] S  78% / 75%
+CoALM-8B      Llama + s2     m3          .243 / .189 / .156  .942 / .959 / .939  -.070 [-.101, -.039] S  -.082 [-.112, -.051] S  82% / 79%
+xLAM-2-8b     Llama + s2     s2          .243 / .365 / .283  .942 / .984 / .986  +.080 [+.048, +.116] M  -.003 [-.034, +.030] M  134% / 99%
+Hammer2.1-7b  Coder-7B + m4  m2          .359 / .294 / .241  .980 / .981 / .965  -.067 [-.097, -.040] S  -.103 [-.132, -.075] S  74% / 66%
+Hammer2.1-3b  Coder-3B + s6  ---         .224 / .255 / .255  .945 / .966 / .966  +.010 [-.018, +.037] M  +.010 [-.018, +.037] M  102% / 102%
+xLAM-2-3b     Qwen-3B + m2   m3          .384 / .502 / .393  .981 / .989 / .985  +.111 [+.075, +.148] M  +.005 [-.026, +.040] M  --- / 104%
+Default FPR of the bases: Llama .611, Coder-7B .574, Coder-3B .791, Qwen-3B .556
+Must-call items Llama declines with s2: 78, newly 74, of which the default run was correct on 47
+
+Table 3: both sides with chosen prompts
+Specialist    A acc. B / S+  dE       Missed  False
+watt-tool-8B  .685 / .764    -.053 S  +3.8    +2.6
+BitAgent-8B   .685 / .763    -.048 U  +3.8    +1.8
+ToolACE-2-8B  .685 / .774    -.096 S  +0.1    +10.3
+CoALM-8B      .685 / .658    -.030 M  -0.4    +8.6
+xLAM-2-8b     .685 / .677    +.024 M  +4.4    -4.1
+Hammer2.1-7b  .760 / .748    -.053 S  -1.5    +11.8
+Hammer2.1-3b  .657 / .729    -.021 M  +2.1    -3.1
+xLAM-2-3b     .643 / .637    +.007 M  +0.4    -0.9
+
+Table 4: false-call rate differences by item type
+Specialist    NOFIT                 MISSING
+watt-tool-8B  +.026 [+.000, +.055]  +.074 [+.013, +.135]
+BitAgent-8B   +.023 [-.005, +.051]  +.061 [+.000, +.122]
+ToolACE-2-8B  +.063 [+.037, +.090]  +.179 [+.109, +.249]
+CoALM-8B      +.044 [+.018, +.072]  +.179 [+.114, +.245]
+xLAM-2-8b     -.063 [-.095, -.028]  +.057 [-.017, +.127]
+Hammer2.1-7b  +.102 [+.074, +.131]  +.148 [+.087, +.210]
+Hammer2.1-3b  +.021 [-.004, +.046]  -.135 [-.201, -.066]
+xLAM-2-3b     -.072 [-.109, -.037]  +.183 [+.114, +.249]
+False-call rate on MISSING items, default bases: 93% to 99%
+False-call rate on MISSING items, prompted bases: 45% to 84%
+False-call rate on MISSING items, prompted specialists: 28% to 66%
+
+Table 5: effect of s2
+Model         J change              FPR    TPR    A acc.
+Llama         +.314 [+.280, +.347]  -.368  -.055  -.049
+Coder-7B      +.104 [+.078, +.132]  -.113  -.010  -.016
+Coder-3B      +.465 [+.429, +.499]  -.506  -.041  -.007
+Qwen-3B       +.133 [+.106, +.159]  -.150  -.017  -.007
+watt-tool-8B  +.031 [+.019, +.044]  -.036  -.005  -.007
+BitAgent-8B   +.036 [+.023, +.051]  -.041  -.004  -.011
+ToolACE-2-8B  +.010 [-.001, +.021]  -.014  -.004  -.001
+CoALM-8B      +.017 [+.003, +.031]  -.026  -.009  -.007
+xLAM-2-8b     +.083 [+.062, +.105]  -.082  +.001  -.001
+Hammer2.1-7b  +.048 [+.031, +.065]  -.061  -.013  -.008
+Hammer2.1-3b  +.018 [+.004, +.032]  -.034  -.016  -.001
+xLAM-2-3b     +.062 [+.036, +.087]  -.062  -.001  -.002
+
+s4 minus s3, change in FPR and TPR
+  Llama: -.181 [-.208, -.155]  -.022 [-.030, -.015]
+  Coder-7B: -.042 [-.067, -.016]  -.004 [-.007, +.000]
+  Coder-3B: -.399 [-.431, -.366]  -.037 [-.048, -.027]
+  Qwen-3B: -.044 [-.061, -.028]  -.005 [-.011, +.000]
+  Coder-7B, penalty on: +.080 [+.048, +.113]  -.003 [-.010, +.005]
+
+Table 6: repetition penalty off / on
+Model         Default FPR  A accuracy   s2, penalty off       s2, penalty on
+Coder-7B      .574 / .443  .764 / .751  +.104 [+.078, +.132]  -.058 [-.096, -.020]
+Hammer2.1-7b  .294 / .118  .771 / .694  +.048 [+.031, +.065]  -.027 [-.041, -.014]
+Coder-3B      .791 / .730  .669 / .644  +.465 [+.429, +.499]  +.430 [+.395, +.465]
+Hammer2.1-3b  .255 / .194  .729 / .703  +.018 [+.004, +.032]  +.017 [+.004, +.031]
+Qwen-3B       .556 / .536  .666 / .648  +.133 [+.106, +.159]  +.128 [+.102, +.153]
+xLAM-2-3b     .502 / .432  .645 / .630  +.062 [+.036, +.087]  +.091 [+.068, +.114]
+dJ with the penalty on both sides, Hammer2.1-7b: -.142 [-.173, -.113] S
+dJ with the penalty on both sides, Hammer2.1-3b: -.022 [-.052, +.006] U
+dJ with the penalty on both sides, xLAM-2-3b: -.076 [-.107, -.043] S
+
+Table 7: development J (* = chosen)
+Model         default  s1    s2     s3    s4    s5    s6     m1    m2     m3     m4
+Llama         .508     .463  .837*  .588  .782  .787  .748   .717  .579   .788   .822
+Coder-7B      .479     .737  .713   .546  .654  .687  .421   .671  .745   .827   .845*
+Coder-3B      .104     .379  .671   .171  .695  .654  .737*  .654  .722   .583   .592
+Qwen-3B       .646     .721  .780   .713  .753  .743  .748   .750  .811*  .757   .771
+watt-tool-8B  .897     ---   .913   ---   ---   ---   .914*  ---   .886   .913   .907
+BitAgent-8B   .901     ---   .914   ---   ---   ---   .915*  ---   .887   .914   .904
+ToolACE-2-8B  .914     ---   .921   ---   ---   ---   .920   ---   .891   .921*  .917
+CoALM-8B      .885     ---   .908   ---   ---   ---   .908   ---   .874   .912*  .906
+xLAM-2-8b     .611     ---   .698*  ---   ---   ---   .654   ---   .554   .682   .621
+Hammer2.1-7b  .858     ---   .881   ---   ---   ---   .872   ---   .885*  .872   .857
+Hammer2.1-3b  .882*    ---   .872   ---   ---   ---   .881   ---   .870   .877   .865
+xLAM-2-3b     .653     ---   .682   ---   ---   ---   .666   ---   .520   .687*  .657
+
+Table 8: every text run on live items, FPR / TPR / A accuracy
+Base      Default             s2                  s3                  s4                  m4                  Other
+Llama     .611 / .997 / .734  .243 / .942 / .685  .499 / .991 / .721  .317 / .969 / .704  .288 / .938 / .670  ---
+Coder-7B  .574 / .999 / .764  .460 / .989 / .748  .542 / .999 / .763  .500 / .996 / .756  .359 / .980 / .760  m3: .345 / .981 / .769
+Coder-3B  .791 / .999 / .669  .286 / .958 / .662  .705 / .997 / .677  .306 / .960 / .661  .446 / .980 / .668  s6: .224 / .945 / .657
+Qwen-3B   .556 / .995 / .666  .406 / .978 / .659  .493 / .987 / .670  .449 / .982 / .662  .465 / .986 / .666  m2: .384 / .981 / .643
+
+Table 9: further comparisons
+Specialist    Template  dJ, s2 on both        Corrected interval  dE, chosen            dJ, NOFIT+MISSING     dJ, without 63        Own prompt
+watt-tool-8B  same      -.063 [-.094, -.035]  [-.105, -.023]      -.053 [-.070, -.035]  -.078 [-.107, -.049]  -.065 [-.095, -.033]  +.031 [+.018, +.045]
+BitAgent-8B   same      -.060 [-.089, -.031]  [-.097, -.015]      -.048 [-.066, -.031]  -.072 [-.102, -.042]  -.056 [-.085, -.024]  +.033 [+.019, +.047]
+ToolACE-2-8B  same      -.097 [-.128, -.067]  [-.148, -.063]      -.096 [-.114, -.078]  -.098 [-.129, -.067]  -.105 [-.136, -.073]  +.018 [+.006, +.030]
+CoALM-8B      same      -.088 [-.118, -.055]  [-.126, -.038]      -.030 [-.048, -.011]  -.079 [-.111, -.048]  -.082 [-.114, -.051]  +.012 [-.004, +.029]
+xLAM-2-8b     own       -.003 [-.034, +.030]  [-.048, +.043]      +.024 [+.005, +.045]  -.015 [-.049, +.019]  +.000 [-.033, +.035]  +.083 [+.062, +.105]
+Hammer2.1-7b  own       -.207 [-.239, -.174]  [-.143, -.065]      -.053 [-.070, -.036]  -.101 [-.129, -.073]  -.106 [-.134, -.079]  +.036 [+.020, +.052]
+Hammer2.1-3b  own       -.056 [-.087, -.028]  [-.030, +.050]      -.021 [-.038, -.003]  +.003 [-.025, +.031]  +.004 [-.024, +.035]  ---
+xLAM-2-3b     own       +.024 [-.007, +.057]  [-.040, +.051]      +.007 [-.014, +.028]  -.005 [-.040, +.029]  +.002 [-.031, +.038]  +.105 [+.076, +.134]
+
+Table 10: types of the live B items: {'NOFIT': 567, 'MISSING': 229, 'FIT': 81, 'UNRESOLVED': 5}
+Must-call controls labeled FIT: 188 of 200
+
+Section 4.6: base with the specialist's template
+  Coder-7B+Hammer2.1-template: J .572, TPR .990, FPR .417, A accuracy .107, 56% of the gain
+  Coder-3B+Hammer2.1-template: J .591, TPR .985, FPR .395, A accuracy .027, 76% of the gain
+  Llama+xLAM-2-template: J .521, TPR .699, FPR .178, A accuracy .218, 58% of the gain
+  Qwen-3B+xLAM-2-template: J .733, TPR .945, FPR .212, A accuracy .585, no share (small gain)
+
+Agreement of default runs with the archive on whether to call
+  watt-tool-8B: .995
+  BitAgent-8B: .999
+  ToolACE-2-8B: .996
+  CoALM-8B: .996
+  xLAM-2-8b: .990
+  Hammer2.1-7b: .994, with the penalty .896
+  Hammer2.1-3b: .999, with the penalty .958
+  xLAM-2-3b: .994, with the penalty .967
+  second run of default Llama against the first: .991
+
+Section 5: TPR minus the base curve at the same FPR (output score; probe score)
+  watt-tool-8B: +.058 [+.034, +.093]; +.061 [+.045, +.090]
+  BitAgent-8B: +.047 [+.030, +.078]; +.057 [+.041, +.081]
+  ToolACE-2-8B: +.189 [+.116, +.256]; +.121 [+.089, +.160]
+  CoALM-8B: +.113 [+.066, +.170]; +.088 [+.058, +.128]
+  xLAM-2-8b: +.012 [-.001, +.027]; +.019 [+.007, +.036]
+  Hammer2.1-7b: +.019 [+.007, +.036]; +.007 [-.004, +.019]
+  Hammer2.1-3b: +.115 [+.081, +.144]; +.053 [+.032, +.080]
+  xLAM-2-3b: -.002 [-.010, +.010]; +.014 [+.003, +.025]
+  Llama + s2: +.024 [+.001, +.053]; +.024 [+.005, +.054] | probe AUROC .906, output score > .5 agrees with the default run on .981
+  Coder-7B + m4: -.005 [-.015, +.005]; -.006 [-.015, +.004] | probe AUROC .932, output score > .5 agrees with the default run on .963
+  Coder-3B + s6: +.121 [+.094, +.166]; +.065 [+.028, +.095] | probe AUROC .888, output score > .5 agrees with the default run on .959
+  Qwen-3B + m2: +.056 [+.022, +.092]; +.036 [+.022, +.050] | probe AUROC .893, output score > .5 agrees with the default run on .995

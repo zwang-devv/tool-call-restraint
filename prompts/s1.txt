@@ -1,0 +1,1 @@
+Before making any call, check whether one of the functions above can actually do what the user asks; if none can, do not call any function and reply with a short plain-text explanation instead.
