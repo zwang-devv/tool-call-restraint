@@ -1,7 +1,6 @@
-# Just Tell It Not To: Prompts versus Fine-Tuned Function-Calling Models
+# Teach or Tell? Fine-Tuning versus Prompting for Tool-Call Restraint
 
-Prompts, per-item model outputs, and analysis code for the preprint *Just Tell It Not To: Prompts versus Fine-Tuned
-Function-Calling Models* (Ziyuan Wang, Genliang Zhu, Xiaobo Chen, Chu Wang, 2026).
+Prompts, per-item model outputs, and analysis code for the preprint *Teach or Tell? Fine-Tuning versus Prompting for Tool-Call Restraint* (Ziyuan Wang, Genliang Zhu, Xiaobo Chen, Chu Wang, 2026).
 
 The paper asks how much of the restraint of fine-tuned function-calling models (not calling a tool when none fits) can
 be had by adding a short instruction to the model they were tuned from. It compares four bases with eight public
@@ -98,6 +97,7 @@ of these models are licensed for non-commercial or research use only (see the ta
 
 ## Versions
 
+- `v1.2`: new paper title. Data and scripts are unchanged from `v1.1`.
 - `v1.1`: scripts follow the table and figure numbers of the current manuscript; new Figure 1. The data files are
   unchanged from `v1.0`.
 - `v1.0`: first release.
@@ -105,8 +105,8 @@ of these models are licensed for non-commercial or research use only (see the ta
 ## Citation
 
 ```
-@misc{wang2026justtellitnotto,
-  title  = {Just Tell It Not To: Prompts versus Fine-Tuned Function-Calling Models},
+@misc{wang2026teachortell,
+  title  = {Teach or Tell? Fine-Tuning versus Prompting for Tool-Call Restraint},
   author = {Wang, Ziyuan and Zhu, Genliang and Chen, Xiaobo and Wang, Chu},
   year   = {2026},
   note   = {Preprint}
